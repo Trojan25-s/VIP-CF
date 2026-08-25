@@ -1,0 +1,32 @@
+name: Build Electron App
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Check out repository code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+
+    - name: Install dependencies and Build
+      run: |
+        cd if-vip-main/Client
+        npm install
+        npx electron-builder -w
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Upload Artifacts (.exe)
+      uses: actions/upload-artifact@v4
+      with:
+        name: IF-VIP-Windows-Installer
+        path: if-vip-main/Client/dist/*.exe
